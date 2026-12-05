@@ -1,0 +1,59 @@
+name: Build IPA
+
+on:
+  pull_request:
+    branches: [ "ci/build-ipa" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    runs-on: xcode-27
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Show toolchain
+      run: |
+        xcodebuild -version
+        swift --version
+    - name: Archive (unsigned)
+      run: |
+        xcodebuild archive \
+          -project YamiboX.xcodeproj \
+          -scheme YamiboX \
+          -configuration Release \
+          -archivePath "$RUNNER_TEMP/YamiboX.xcarchive" \
+          -destination 'generic/platform=iOS' \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO \
+          CODE_SIGNING_ALLOWED=NO
+    - name: Package unsigned IPA
+      id: package
+      env:
+        BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      run: |
+        set -euo pipefail
+        app_path="$RUNNER_TEMP/YamiboX.xcarchive/Products/Applications/YamiboX.app"
+        if [[ ! -d "${app_path}" ]]; then
+          echo "Archived .app not found at ${app_path}" >&2
+          exit 1
+        fi
+        payload_dir="$RUNNER_TEMP/Payload"
+        rm -rf "${payload_dir}"
+        mkdir -p "${payload_dir}"
+        cp -R "${app_path}" "${payload_dir}/"
+        ipa_name="YamiboX_${BUILD_SHA::7}_unsigned"
+        (cd "${payload_dir}/.." && zip -r -y -q "$RUNNER_TEMP/${ipa_name}.ipa" Payload)
+        echo "ipa_name=${ipa_name}" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.package.outputs.ipa_name }}
+        path: ${{ runner.temp }}/${{ steps.package.outputs.ipa_name }}.ipa
+        if-no-files-found: error
+        retention-days: 7
