@@ -5,38 +5,48 @@ struct ForumRankListView: View {
     @Environment(\.forumTheme) private var theme
     @Environment(\.forumBlacklist) private var blacklist
     @State private var model: ForumRankListViewModel
+    let onThreadTap: (ForumThreadSummary) -> Void
+    let onThreadReaderOverrideTap: ((ForumThreadSummary, YamiboThreadReaderOverride) -> Void)?
     let onEntryTap: (ForumRankListEntry) -> Void
     let onAuthorTap: (String, String?) -> Void
 
     init(
         model: ForumRankListViewModel,
+        onThreadTap: @escaping (ForumThreadSummary) -> Void,
+        onThreadReaderOverrideTap: ((ForumThreadSummary, YamiboThreadReaderOverride) -> Void)?,
         onEntryTap: @escaping (ForumRankListEntry) -> Void,
         onAuthorTap: @escaping (String, String?) -> Void
     ) {
         _model = State(wrappedValue: model)
+        self.onThreadTap = onThreadTap
+        self.onThreadReaderOverrideTap = onThreadReaderOverrideTap
         self.onEntryTap = onEntryTap
         self.onAuthorTap = onAuthorTap
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    Color.clear.frame(height: 0).id("ranklist-top")
-                    if let page = model.page {
-                        optionRow(page.typeOptions)
-                        optionRow(page.viewOptions)
-                        optionRow(page.periodOptions)
+        ForumKeyboardBrowser(threadIDs: visibleThreads.map(\.tid), onOpen: { id in
+            if let thread = visibleThreads.first(where: { $0.tid == id }) { onThreadTap(thread) }
+        }) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 12) {
+                        Color.clear.frame(height: 0).id("ranklist-top")
+                        if let page = model.page {
+                            optionRow(page.typeOptions)
+                            optionRow(page.viewOptions)
+                            optionRow(page.periodOptions)
+                        }
+                        content
                     }
-                    content
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .refreshableWithTopIndicator(isRefreshing: model.isLoading && model.page != nil) {
+                    await model.refresh()
+                }
+                .onChange(of: model.target) { _, _ in proxy.scrollTo("ranklist-top", anchor: .top) }
             }
-            .refreshableWithTopIndicator(isRefreshing: model.isLoading && model.page != nil) {
-                await model.refresh()
-            }
-            .onChange(of: model.target) { _, _ in proxy.scrollTo("ranklist-top", anchor: .top) }
         }
         .forumPageBackground()
         .tint(theme.accentText)
@@ -87,7 +97,7 @@ struct ForumRankListView: View {
                 ForumBlacklistEmptyView()
             }
             ForEach(visibleEntries) { entry in
-                ForumRankListEntryRow(entry: entry, onTap: { onEntryTap(entry) }, onAuthorTap: onAuthorTap)
+                entryRow(entry, isPoll: page.target.type == .poll)
             }
             if let notice = page.notice {
                 Text(notice)
@@ -99,11 +109,36 @@ struct ForumRankListView: View {
         }
     }
 
+    @ViewBuilder
+    private func entryRow(_ entry: ForumRankListEntry, isPoll: Bool) -> some View {
+        if let thread = entry.threadSummary(isPoll: isPoll) {
+            ForumThreadSummaryRowView(
+                thread: thread,
+                onThreadTap: { onThreadTap(thread) },
+                onAuthorTap: onAuthorTap,
+                onReaderOverrideTap: readerOverrideHandler(for: thread),
+                rank: entry.rank
+            )
+        } else {
+            ForumRankListSubjectRow(entry: entry, onTap: { onEntryTap(entry) })
+        }
+    }
+
+    private func readerOverrideHandler(for thread: ForumThreadSummary) -> ((YamiboThreadReaderOverride) -> Void)? {
+        guard let handler = onThreadReaderOverrideTap else { return nil }
+        return { handler(thread, $0) }
+    }
+
     private var visibleEntries: [ForumRankListEntry] {
         (model.page?.entries ?? []).filter { entry in
             if case let .member(uid) = entry.subject, blacklist?.contains(uid) == true { return false }
             return blacklist?.contains(entry.authorID) != true
         }
+    }
+
+    private var visibleThreads: [ForumThreadSummary] {
+        let isPoll = model.page?.target.type == .poll
+        return visibleEntries.compactMap { $0.threadSummary(isPoll: isPoll) }
     }
 
     private func failure(_ message: String) -> some View {
@@ -113,57 +148,54 @@ struct ForumRankListView: View {
     }
 }
 
-private struct ForumRankListEntryRow: View {
+private extension ForumRankListEntry {
+    func threadSummary(isPoll: Bool) -> ForumThreadSummary? {
+        guard case let .thread(tid) = subject else { return nil }
+        let summary = details.dropLast().joined(separator: " · ")
+        return ForumThreadSummary(
+            tid: tid,
+            title: title,
+            url: YamiboRoute.threadByID(tid: tid, page: 1, authorID: nil, reverse: false).url,
+            authorName: authorName,
+            authorID: authorID,
+            authorAvatarURL: avatarURL,
+            description: summary.isEmpty ? nil : summary,
+            isPoll: isPoll,
+            lastActivityText: details.last
+        )
+    }
+}
+
+private struct ForumRankListSubjectRow: View {
     @Environment(\.forumTheme) private var theme
     let entry: ForumRankListEntry
     let onTap: () -> Void
-    let onAuthorTap: (String, String?) -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(entry.rank)")
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(entry.rank <= 3 ? theme.accentText : theme.secondaryText)
-                .frame(minWidth: 28, alignment: .center)
-            if showsAvatar {
-                ForumAvatarView(url: entry.avatarURL, size: 36)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(entry.title)
-                    .font(.body)
-                    .foregroundStyle(theme.primaryText)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let authorName = entry.authorName {
-                    if let authorID = entry.authorID {
-                        Button(authorName) { onAuthorTap(authorID, authorName) }
-                            .buttonStyle(.plain)
-                            .font(.subheadline)
-                            .foregroundStyle(theme.accentText)
-                    } else {
-                        Text(authorName)
-                            .font(.subheadline)
+        Button(action: onTap) {
+            HStack(alignment: .center, spacing: 10) {
+                ForumRankBadge(rank: entry.rank)
+                if case .member = entry.subject {
+                    ForumAvatarView(url: entry.avatarURL, size: 36)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(entry.title)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(theme.primaryText)
+                        .multilineTextAlignment(.leading)
+                    if !entry.details.isEmpty {
+                        Text(entry.details.joined(separator: " · "))
+                            .font(.caption)
                             .foregroundStyle(theme.secondaryText)
                     }
                 }
-                if !entry.details.isEmpty {
-                    Text(entry.details.joined(separator: " · "))
-                        .font(.caption)
-                        .foregroundStyle(theme.secondaryText)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(13)
+            .forumCardBackground()
+            .contentShape(Rectangle())
         }
-        .padding(12)
-        .forumCardBackground()
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: Text(entry.title), onTap)
-    }
-
-    private var showsAvatar: Bool {
-        if case .member = entry.subject { return true }
-        return entry.avatarURL != nil
+        .buttonStyle(.plain)
     }
 }

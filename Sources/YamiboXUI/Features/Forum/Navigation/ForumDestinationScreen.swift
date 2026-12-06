@@ -56,6 +56,8 @@ struct ForumDestinationScreen: View {
         case let .rankList(target):
             ForumRankListView(
                 model: ForumRankListViewModel(target: target, dependencies: dependencies),
+                onThreadTap: { navigator.openThread($0, containingFid: nil, fromBrowserList: fromBrowserList) },
+                onThreadReaderOverrideTap: navigator.threadReaderOverrideHandler(containingFid: nil, fromBrowserList: fromBrowserList),
                 onEntryTap: { navigator.openRankListEntry($0, fromBrowserList: fromBrowserList) },
                 onAuthorTap: { navigator.openUserSpace(uid: $0, name: $1) }
             )
