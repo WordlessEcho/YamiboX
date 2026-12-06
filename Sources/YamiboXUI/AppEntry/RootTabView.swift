@@ -142,7 +142,7 @@ public struct RootTabView: View {
                 appModel: appModel,
                 likeDependencies: appModel.appContext.likeLibraryDependencies
             )
-        case .messages, .history, .likes:
+        case .messages, .history, .likes, .rankList:
             OptionalTabRootView(tab: tab, appModel: appModel)
                 .id(appModel.accountGeneration)
         }

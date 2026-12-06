@@ -9,16 +9,22 @@ struct ForumThreadSummaryRowView: View {
     let onThreadTap: () -> Void
     let onAuthorTap: (String, String?) -> Void
     var onReaderOverrideTap: ((YamiboThreadReaderOverride) -> Void)?
+    var rank: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForumThreadSummaryMetaView(
-                authorName: thread.authorName,
-                authorID: thread.authorID,
-                authorAvatarURL: thread.authorAvatarURL,
-                lastActivityText: thread.lastActivityText,
-                onAuthorTap: onAuthorTap
-            )
+            HStack(spacing: 8) {
+                if let rank {
+                    ForumRankBadge(rank: rank)
+                }
+                ForumThreadSummaryMetaView(
+                    authorName: thread.authorName,
+                    authorID: thread.authorID,
+                    authorAvatarURL: thread.authorAvatarURL,
+                    lastActivityText: thread.lastActivityText,
+                    onAuthorTap: onAuthorTap
+                )
+            }
 
             Button(action: onThreadTap) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -59,6 +65,21 @@ struct ForumThreadSummaryRowView: View {
         .forumThreadReaderOverrideContextMenu(onSelect: onReaderOverrideTap)
         .accessibilityIdentifier("forum-thread-row-\(thread.tid)")
         .id(thread.tid)
+    }
+}
+
+struct ForumRankBadge: View {
+    @Environment(\.forumTheme) private var theme
+    let rank: Int
+
+    var body: some View {
+        Text(verbatim: "\(rank)")
+            .font(.caption.monospacedDigit().weight(.bold))
+            .foregroundStyle(rank <= 3 ? Color.white : theme.secondaryText)
+            .frame(minWidth: 26, minHeight: 26)
+            .padding(.horizontal, rank >= 100 ? 4 : 0)
+            .background(rank <= 3 ? theme.prominentSurface : theme.selectedFill, in: Capsule())
+            .accessibilityLabel(L10n.string("forum.ranklist.rank_format", rank))
     }
 }
 

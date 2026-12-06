@@ -2,6 +2,7 @@ import Foundation
 
 public enum AppTab: String, Codable, CaseIterable, Hashable, Sendable, Identifiable {
     case bookshelf, forum, favorites, mine, messages, history, likes
+    case rankList = "ranklist"
 
     public var id: String { rawValue }
     public var isRequired: Bool { [.forum, .favorites, .mine].contains(self) }
