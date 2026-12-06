@@ -293,7 +293,7 @@ struct MineSidebarView: View {
         case .bookshelf:
             MineBookshelfView(appModel: appModel, navigator: navigator)
         case .rankList:
-            ForumDestinationScreen(destination: .rankList(.landing), navigator: navigator, appModel: appModel)
+            ForumDestinationScreen(destination: .rankList(ForumRankListLastTarget.current()), navigator: navigator, appModel: appModel)
         case .history:
             BrowsingHistoryView(dependencies: settings.dependencies.library.history, appModel: appModel,
                 categorySelection: Binding { historyFilter } set: { navigation.show(.history($0)) },

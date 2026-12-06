@@ -286,7 +286,7 @@ private struct ForumHomeDestination: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        navigator.route(ForumRankListTarget.landing.url, source: .external, fromBrowserList: fromBrowserList)
+                        navigator.route(ForumRankListLastTarget.current().url, source: .external, fromBrowserList: fromBrowserList)
                     } label: {
                         Image(systemName: "trophy")
                     }
