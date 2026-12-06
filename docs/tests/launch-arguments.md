@@ -37,10 +37,10 @@ xcrun simctl launch booted com.arkalin.YamiboX.local --forum-base-url http://127
 | 参数 | 目标 |
 | --- | --- |
 | `--open-page bookshelf` / `forum` / `favorites` / `mine` | 书架、论坛、收藏、我的；`home` 保留为书架的兼容别名 |
-| `--open-page messages` / `history` / `likes` | 消息、浏览记录、喜欢；已加入底栏时选择该 Tab，否则从「我的」打开，不修改底栏配置 |
+| `--open-page messages` / `history` / `likes` / `ranklist` | 消息、浏览记录、喜欢、排行榜；已加入底栏时选择该 Tab，否则从「我的」打开，不修改底栏配置 |
 | `--open-page search` / `login` / `settings` | 搜索、登录、设置首页 |
 | `--open-page mine/profile` / `mine/messages` | 我的资料、我的消息（默认私信）；未登录时提示登录，消息已加入底栏时切换到消息 Tab |
-| `--open-page mine/history` / `mine/likes` / `mine/downloads` / `mine/bookshelf` | 浏览记录、我的喜欢、下载管理、书架；有对应 Tab 时切换到该 Tab |
+| `--open-page mine/history` / `mine/likes` / `mine/ranklist` / `mine/downloads` / `mine/bookshelf` | 浏览记录、我的喜欢、排行榜、下载管理、书架；有对应 Tab 时切换到该 Tab |
 | `--open-page favorites/updates` | 收藏更新页 |
 | `--open-page settings/general` / `settings/bookshelf` / `settings/forum` | 通用、书架、论坛设置；`settings/home` 保留为书架设置的兼容别名 |
 | `--open-page settings/favorites` / `settings/reading` / `settings/storage` | 收藏、阅读、数据存储设置 |

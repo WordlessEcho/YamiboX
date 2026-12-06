@@ -213,7 +213,7 @@ private struct NavigationSelectedSection: View {
 private struct NavigationAvailableSection: View {
     let tabs: [AppTab]
     let add: (AppTab) -> Void
-    private let optionalTabs: [AppTab] = [.bookshelf, .messages, .history, .likes]
+    private let optionalTabs: [AppTab] = [.bookshelf, .messages, .history, .likes, .rankList]
 
     var body: some View {
         Section {

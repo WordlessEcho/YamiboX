@@ -15,12 +15,12 @@ enum MineSidebarSection: Hashable {
 }
 
 enum MineSidebarDetail: Hashable {
-    case profile, messages, downloads, bookshelf
+    case profile, messages, downloads, bookshelf, rankList
     case history(BrowsingHistoryFilter)
     case likes(LikeWorkFilter)
     case settings(SettingsSidebarDestination)
 
-    enum Identity: Hashable { case profile, messages, downloads, history, likes, settings, bookshelf }
+    enum Identity: Hashable { case profile, messages, downloads, history, likes, settings, bookshelf, rankList }
 
     var identity: Identity {
         switch self {
@@ -28,6 +28,7 @@ enum MineSidebarDetail: Hashable {
         case .messages: .messages
         case .downloads: .downloads
         case .bookshelf: .bookshelf
+        case .rankList: .rankList
         case .history: .history
         case .likes: .likes
         case .settings: .settings
@@ -76,7 +77,7 @@ final class MineSidebarNavigationState {
         guard !isSelectingLikes else { return }
         switch destination {
         case .settings: guard section == .settings else { return }
-        case .history, .likes, .profile, .messages, .downloads, .bookshelf: guard section == nil else { return }
+        case .history, .likes, .profile, .messages, .downloads, .bookshelf, .rankList: guard section == nil else { return }
         }
         detail = destination
         preferredCompactColumn = .detail

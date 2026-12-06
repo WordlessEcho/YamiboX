@@ -23,6 +23,7 @@ public enum AppNavigationTarget: Hashable, Sendable {
 
 public enum AppMineDestination: String, Hashable, Sendable {
     case profile, messages, history, likes, downloads, bookshelf
+    case rankList = "ranklist"
 
     var tab: AppTab? { AppTab(rawValue: rawValue) }
 

@@ -66,6 +66,7 @@ struct MineLibraryEntriesSection: View {
     let showDownloadManagement: () -> Void
     let showMyLikes: () -> Void
     let showHistory: () -> Void
+    let showRankList: () -> Void
 
     var body: some View {
         Section {
@@ -88,6 +89,11 @@ struct MineLibraryEntriesSection: View {
                 title: L10n.string("mine.my_likes"),
                 systemImage: "heart.fill",
                 action: showMyLikes
+            )
+            MineEntryButtonRow(
+                title: L10n.string("forum.ranklist.title"),
+                systemImage: "trophy.fill",
+                action: showRankList
             )
             MineEntryButtonRow(
                 title: L10n.string("settings.download.title"),
