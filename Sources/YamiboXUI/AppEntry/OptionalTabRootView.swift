@@ -75,6 +75,8 @@ struct OptionalTabRootView: View {
                 appModel: appModel,
                 ownsNavigation: false
             )
+        case .rankList:
+            ForumDestinationScreen(destination: .rankList(ForumRankListTarget()), navigator: navigator, appModel: appModel)
         default:
             EmptyView()
         }

@@ -347,6 +347,7 @@ private enum YamiboLaunchNavigationArguments {
         case "messages": return .tab(.messages)
         case "history": return .tab(.history)
         case "likes": return .tab(.likes)
+        case "ranklist": return .tab(.rankList)
         case "settings/home": return .settings(.category(.bookshelf))
         case "forum": return .tab(.forum)
         case "favorites": return .tab(.favorites)
