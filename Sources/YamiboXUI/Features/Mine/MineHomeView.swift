@@ -88,6 +88,7 @@ public struct MineHomeView: View {
                 case .likes: isMyLikesPushed = true
                 case .downloads: isDownloadManagementPushed = true
                 case .bookshelf: showsBookshelf = true
+                case .rankList: navigator.push(.rankList(.landing))
                 }
             }
         }
@@ -163,6 +164,10 @@ public struct MineHomeView: View {
                     showHistory: {
                         if appModel.selectConfiguredTab(.history) { return }
                         navigator.push(.browsingHistory)
+                    },
+                    showRankList: {
+                        if appModel.selectConfiguredTab(.rankList) { return }
+                        navigator.push(.rankList(.landing))
                     }
                 )
                 MineSettingsSection(

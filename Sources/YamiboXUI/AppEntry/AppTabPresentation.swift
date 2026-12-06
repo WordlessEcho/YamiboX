@@ -10,6 +10,7 @@ extension AppTab {
         case .messages: L10n.string("tab.messages")
         case .history: L10n.string("forum.history")
         case .likes: L10n.string("likes.section_title")
+        case .rankList: L10n.string("forum.ranklist.title")
         }
     }
 
@@ -22,6 +23,7 @@ extension AppTab {
         case .messages: "envelope"
         case .history: "clock.arrow.circlepath"
         case .likes: "heart"
+        case .rankList: "trophy"
         }
     }
 }

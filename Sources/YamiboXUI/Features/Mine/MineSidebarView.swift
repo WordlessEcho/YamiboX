@@ -91,6 +91,7 @@ struct MineSidebarView: View {
                 case .likes: navigation.show(.likes(.all))
                 case .downloads: navigation.show(.downloads)
                 case .bookshelf: navigation.show(.bookshelf)
+                case .rankList: navigation.show(.rankList)
                 }
             }
         }
@@ -147,6 +148,14 @@ struct MineSidebarView: View {
                 .accessibilityIdentifier("mine.sidebar.messages")
                 sectionLink(.history, icon: "clock.arrow.circlepath")
                 sectionLink(.likes, icon: "heart.fill")
+                Button {
+                    if appModel.selectConfiguredTab(.rankList) { return }
+                    navigation.show(.rankList)
+                } label: {
+                    Label(L10n.string("forum.ranklist.title"), systemImage: "trophy.fill")
+                }
+                .tag(MineSidebarDetail.rankList)
+                .accessibilityIdentifier("mine.sidebar.ranklist")
                 Button { navigation.show(.downloads) } label: {
                     Label(L10n.string("settings.download.title"), systemImage: "arrow.down.circle.fill")
                         .badge(viewModel.offlineQueue.entryCount > 0 ? Text(L10n.string("downloads.pending_badge", viewModel.offlineQueue.entryCount)) : nil)
@@ -184,6 +193,7 @@ struct MineSidebarView: View {
             case .history: if appModel.selectConfiguredTab(.history) { return }
             case .likes: if appModel.selectConfiguredTab(.likes) { return }
             case .bookshelf: if appModel.selectConfiguredTab(.bookshelf) { return }
+            case .rankList: if appModel.selectConfiguredTab(.rankList) { return }
             default: break
             }
             if (destination == .profile || destination == .messages), !viewModel.isLoggedIn {
@@ -282,6 +292,8 @@ struct MineSidebarView: View {
             DownloadsScreen(initialPage: .management, management: viewModel.downloadManagement, queue: viewModel.offlineQueue)
         case .bookshelf:
             MineBookshelfView(appModel: appModel, navigator: navigator)
+        case .rankList:
+            ForumDestinationScreen(destination: .rankList(.landing), navigator: navigator, appModel: appModel)
         case .history:
             BrowsingHistoryView(dependencies: settings.dependencies.library.history, appModel: appModel,
                 categorySelection: Binding { historyFilter } set: { navigation.show(.history($0)) },
