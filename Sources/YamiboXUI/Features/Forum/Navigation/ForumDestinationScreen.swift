@@ -53,6 +53,14 @@ struct ForumDestinationScreen: View {
             )
             .id(appModel.accountGeneration)
             .forumNavigationBarStyle()
+        case let .rankList(target):
+            ForumRankListView(
+                model: ForumRankListViewModel(target: target, dependencies: dependencies),
+                onEntryTap: { navigator.openRankListEntry($0, fromBrowserList: fromBrowserList) },
+                onAuthorTap: { navigator.openUserSpace(uid: $0, name: $1) }
+            )
+            .id(appModel.accountGeneration)
+            .forumNavigationBarStyle()
         case let .search(fid):
             ForumSearchView(
                 model: ForumSearchViewModel(forumID: fid, dependencies: dependencies),
@@ -273,6 +281,14 @@ private struct ForumHomeDestination: View {
                         Image(systemName: "tag")
                     }
                     .accessibilityLabel(L10n.string("forum.tags.title"))
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        navigator.route(ForumRankListTarget().url, source: .external, fromBrowserList: fromBrowserList)
+                    } label: {
+                        Image(systemName: "trophy")
+                    }
+                    .accessibilityLabel(L10n.string("forum.ranklist.title"))
                 }
             }
             .navigationTitle(L10n.string("forum.default_title"))
