@@ -180,6 +180,36 @@ struct ForumRankListHTMLParserTests {
         #expect(page.notice == Fixture.notice)
     }
 
+    @Test func parsesMemberFriendCountFromSeparateParagraph() throws {
+        let target = ForumRankListTarget(type: .member, view: "friendnum")
+        let page = try ForumRankListHTMLParser.parse(Fixture.memberFriendCount(), target: target)
+
+        #expect(page.viewOptions.map(OptionSnapshot.init) == OptionSnapshot.memberViewOptions(selected: "friendnum"))
+        #expect(page.entries.map(EntrySnapshot.init) == [
+            EntrySnapshot(rank: 1, subject: .member(uid: "2001"), title: "示例会员甲",
+                          avatarURL: Fixture.siteURLString(Fixture.firstMemberAvatarPath),
+                          details: ["百合達人", "好友数: 475"]),
+            EntrySnapshot(rank: 2, subject: .member(uid: "2002"), title: "示例会员乙",
+                          avatarURL: Fixture.siteURLString(Fixture.secondMemberAvatarPath),
+                          details: ["好友数: 445"])
+        ])
+    }
+
+    @Test func keepsMemberStatUnits() throws {
+        let target = ForumRankListTarget(type: .member, view: "onlinetime")
+        let page = try ForumRankListHTMLParser.parse(Fixture.memberOnlineTime(), target: target)
+
+        #expect(page.viewOptions.map(OptionSnapshot.init) == OptionSnapshot.memberViewOptions(selected: "onlinetime"))
+        #expect(page.entries.map(EntrySnapshot.init) == [
+            EntrySnapshot(rank: 1, subject: .member(uid: "2001"), title: "示例会员甲",
+                          avatarURL: Fixture.siteURLString(Fixture.firstMemberAvatarPath),
+                          details: ["百合幼苗", "在线时间: 7170 分钟"]),
+            EntrySnapshot(rank: 2, subject: .member(uid: "2002"), title: "示例会员乙",
+                          avatarURL: Fixture.siteURLString(Fixture.secondMemberAvatarPath),
+                          details: ["粮仓组", "在线时间: 6800 分钟"])
+        ])
+    }
+
     @Test func parsesEmptyActivityRankList() throws {
         let target = ForumRankListTarget(type: .activity, view: "heats", orderBy: "thismonth")
         let page = try ForumRankListHTMLParser.parse(Fixture.activityWithoutEntries(), target: target)

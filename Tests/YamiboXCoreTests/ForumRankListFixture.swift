@@ -202,6 +202,40 @@ enum ForumRankListFixture {
         )
     }
 
+    static func memberFriendCount() -> String {
+        let items = [
+            memberItem(rank: 1, uid: "2001", name: "示例会员甲", color: "6E2B19", avatar: firstMemberAvatarPath,
+                       group: "百合達人", stats: "好友数: 475", statsInSeparateParagraph: true),
+            memberItem(rank: 2, uid: "2002", name: "示例会员乙", color: "#9932cc", avatar: secondMemberAvatarPath,
+                       group: nil, stats: "好友数: 445", statsInSeparateParagraph: true)
+        ]
+        return memberPage(view: "friendnum", items: items)
+    }
+
+    static func memberOnlineTime() -> String {
+        let items = [
+            memberItem(rank: 1, uid: "2001", name: "示例会员甲", color: "6E2B19", avatar: firstMemberAvatarPath,
+                       group: "百合幼苗", stats: "在线时间: 7170 分钟"),
+            memberItem(rank: 2, uid: "2002", name: "示例会员乙", color: "#9932cc", avatar: secondMemberAvatarPath,
+                       group: "粮仓组", stats: "在线时间: 6800 分钟")
+        ]
+        return memberPage(view: "onlinetime", items: items)
+    }
+
+    private static func memberPage(view: String, items: [String]) -> String {
+        page(
+            heading: "用户排行",
+            selectedType: .member,
+            hasContentID: true,
+            viewTabs: memberViewTabs(selected: view),
+            content: """
+            \(memberScript)
+            <div class="xld xlda hasrank">\(items.joined(separator: "\n"))
+            </div>
+            """
+        )
+    }
+
     private enum LinkStyle {
         case rewritten
         case query
@@ -573,9 +607,11 @@ enum ForumRankListFixture {
         avatar: String,
         group: String?,
         stats: String,
+        statsInSeparateParagraph: Bool = false,
         links: LinkStyle = .rewritten
     ) -> String {
         let groupMarkup = group.map { "<font color=\"\(color)\">\($0)</font> " } ?? ""
+        let statsMarkup = statsInSeparateParagraph ? "\(groupMarkup)</p>\n\n<p>\(stats)" : "\(groupMarkup)\(stats)"
         return """
         <dl class="bbda cl">
         <dd class="ranknum"><span class="\(rankClass(rank))">\(rank)</span></dd>
@@ -590,7 +626,7 @@ enum ForumRankListFixture {
         </dt>
         <dd>
         <p>
-        \(groupMarkup)\(stats)</p>
+        \(statsMarkup)</p>
 
         </dd>
         </dl>
