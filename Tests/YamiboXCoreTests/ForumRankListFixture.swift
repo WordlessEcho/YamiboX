@@ -7,6 +7,8 @@ enum ForumRankListFixture {
 
     static let firstPollAvatarPath = "uc_server/data/avatar/000/00/10/03_avatar_small.jpg"
     static let secondPollAvatarPath = "uc_server/data/avatar/000/00/10/04_avatar_small.jpg"
+    static let firstActivityAvatarPath = "uc_server/data/avatar/000/00/10/01_avatar_middle.jpg"
+    static let secondActivityAvatarPath = "uc_server/data/avatar/000/00/10/02_avatar_middle.jpg"
     static let firstMemberAvatarPath = "uc_server/data/avatar/000/00/20/01_avatar_small.jpg"
     static let secondMemberAvatarPath = "uc_server/data/avatar/000/00/20/02_avatar_small.jpg"
     static let thirdMemberAvatarPath = "uc_server/data/avatar/000/00/20/03_avatar_small.jpg"
@@ -96,6 +98,34 @@ enum ForumRankListFixture {
         \(periods)
         </p>
         <div class="emp">没有相关数据</div>
+        """)
+    }
+
+    static func activity() -> String {
+        let tabs = [("热度排行", "heats"), ("收藏排行", "favtimes"), ("分享排行", "sharetimes")].map { title, view in
+            viewTab(title, "type=activity&amp;view=\(view)&amp;orderby=all", isSelected: view == "heats")
+        }
+        let periods = periodLinks(type: "activity", view: "heats", periods: monthFirstPeriods, selected: "all")
+        let rows = [
+            activityRow(rank: 1, tid: "900301", title: "示例活动一", time: "2026-11-8 18:00 - 2026-11-8 22:00",
+                        status: "报名截止", heat: "热度 11", category: "电影/演出", place: "[示例城市甲] 线上",
+                        joins: 7, comments: 22, uid: "1001", author: "测试用户甲",
+                        avatar: siteURLString(firstActivityAvatarPath)),
+            activityRow(rank: 2, tid: "900302", title: "示例活动二", time: "2026-11-17 14:00 - 2026-11-30 18:00",
+                        status: nil, heat: "热度 7", category: nil, place: "[示例城市乙] ",
+                        joins: 0, comments: 7, uid: "1002", author: "测试用户乙",
+                        avatar: siteURLString(secondActivityAvatarPath)),
+            activityRow(rank: 3, tid: "900303", title: "示例活动三", time: "2026-10-18 09:00 - 2026-10-18 16:00",
+                        status: "报名截止", heat: "热度 --", category: "生活/聚会", place: "[示例城市丙] 会场",
+                        joins: 1, comments: 9, uid: "1001", author: "测试用户甲",
+                        avatar: siteURLString(firstActivityAvatarPath), links: .query)
+        ]
+        return page(heading: "活动排行", selectedType: .activity, viewTabs: tabs, content: """
+        <p id="before" class="tbmu">
+        \(periods)
+        </p>
+        <table cellpadding="0" cellspacing="0" class="acl">\(rows.joined(separator: "\n"))
+        </table>
         """)
     }
 
@@ -486,6 +516,52 @@ enum ForumRankListFixture {
         </div>
         </div>
         </li>
+        """
+    }
+
+    private static func activityRow(
+        rank: Int,
+        tid: String,
+        title: String,
+        time: String,
+        status: String?,
+        heat: String,
+        category: String?,
+        place: String,
+        joins: Int,
+        comments: Int,
+        uid: String,
+        author: String,
+        avatar: String,
+        links: LinkStyle = .rewritten
+    ) -> String {
+        let statusMarkup = status.map { " <span class=\"xg1\">\($0)</span>" } ?? ""
+        let categoryMarkup = category.map { "<strong>\($0)</strong><br>\n" } ?? ""
+        return """
+        <tr>
+        <td width="35" style="padding-left: 10px;"><span class="\(rankClass(rank))">\(rank)</span></td>
+        <td class="type"><div class="nophoto" alt="nophoto"></div></td>
+        <td>
+        <h4><a href="\(links.thread(tid))" target="_blank">\(title)</a></h4>
+        <p class="mbn">活动时间: \(time)\(statusMarkup)</p>
+        <p></p>
+        <p class="xg1">
+        \(heat)</p>
+        </td>
+        <td class="addr">
+        \(categoryMarkup)\(place)<br>
+        <strong>已有 <em class="xi1">\(joins)</em> 人参加</strong><br>
+        \(comments) 条留言
+        </td>
+        <td class="orgr">
+        <ul class="ml mls cl">
+        <li>
+        <a href="\(LinkStyle.rewritten.space(uid))" class="avt" target="_blank"><img src="\(avatar)" class="user_avatar"></a>
+        <p><a title="" href="\(LinkStyle.query.space(uid))" target="_blank">\(author)</a></p>
+        </li>
+        </ul>
+        </td>
+        </tr>
         """
     }
 

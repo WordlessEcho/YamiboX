@@ -201,6 +201,45 @@ struct ForumRankListHTMLParserTests {
         #expect(page.notice == Fixture.notice)
     }
 
+    @Test func parsesActivityRankList() throws {
+        let target = ForumRankListTarget(type: .activity, view: "heats", orderBy: "all")
+        let page = try ForumRankListHTMLParser.parse(Fixture.activity(), target: target)
+
+        #expect(page.target == target)
+        #expect(page.typeOptions.map(OptionSnapshot.init) == OptionSnapshot.typeOptions(selected: .activity))
+        #expect(page.viewOptions.map(OptionSnapshot.init) == [
+            OptionSnapshot("热度排行", .activity, view: "heats", orderBy: "all", isSelected: true),
+            OptionSnapshot("收藏排行", .activity, view: "favtimes", orderBy: "all"),
+            OptionSnapshot("分享排行", .activity, view: "sharetimes", orderBy: "all")
+        ])
+        #expect(page.filterOptions.map(OptionSnapshot.init) == [
+            OptionSnapshot("本月", .activity, view: "heats", orderBy: "thismonth"),
+            OptionSnapshot("本周", .activity, view: "heats", orderBy: "thisweek"),
+            OptionSnapshot("今日", .activity, view: "heats", orderBy: "today"),
+            OptionSnapshot("全部", .activity, view: "heats", orderBy: "all", isSelected: true)
+        ])
+        #expect(page.entries.map(EntrySnapshot.init) == [
+            EntrySnapshot(rank: 1, subject: .thread(tid: "900301"), title: "示例活动一",
+                          authorName: "测试用户甲", authorID: "1001",
+                          avatarURL: Fixture.siteURLString(Fixture.firstActivityAvatarPath),
+                          metric: metric("热度", 11),
+                          details: ["电影/演出", "[示例城市甲] 线上", "已有 7 人参加", "22 条留言",
+                                    "报名截止", "2026-11-8 18:00 - 2026-11-8 22:00"]),
+            EntrySnapshot(rank: 2, subject: .thread(tid: "900302"), title: "示例活动二",
+                          authorName: "测试用户乙", authorID: "1002",
+                          avatarURL: Fixture.siteURLString(Fixture.secondActivityAvatarPath),
+                          metric: metric("热度", 7),
+                          details: ["[示例城市乙]", "已有 0 人参加", "7 条留言",
+                                    "2026-11-17 14:00 - 2026-11-30 18:00"]),
+            EntrySnapshot(rank: 3, subject: .thread(tid: "900303"), title: "示例活动三",
+                          authorName: "测试用户甲", authorID: "1001",
+                          avatarURL: Fixture.siteURLString(Fixture.firstActivityAvatarPath),
+                          details: ["生活/聚会", "[示例城市丙] 会场", "已有 1 人参加", "9 条留言",
+                                    "报名截止", "2026-10-18 09:00 - 2026-10-18 16:00"])
+        ])
+        #expect(page.notice == Fixture.notice)
+    }
+
     @Test func skipsUnsupportedAndDuplicateTypeLinks() throws {
         let target = ForumRankListTarget(type: .thread, view: "replies", orderBy: "thisweek")
         let page = try ForumRankListHTMLParser.parse(Fixture.threadReplies(includingExtraTypeLinks: true), target: target)
