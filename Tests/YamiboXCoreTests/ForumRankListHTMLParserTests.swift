@@ -289,6 +289,28 @@ struct ForumRankListHTMLParserTests {
         ])
     }
 
+    @Test func treatsEmptyRankTableAsEmptyRankList() throws {
+        let target = ForumRankListTarget(type: .thread, view: "replies", orderBy: "thisweek")
+        let page = try ForumRankListHTMLParser.parse(Fixture.threadWithEmptyTable(), target: target)
+
+        #expect(page.entries.isEmpty)
+        #expect(page.viewOptions.map(OptionSnapshot.init) == OptionSnapshot.threadViewOptions(selected: "replies"))
+    }
+
+    @Test func rejectsRankListPagesWithoutRecognizedEntries() {
+        let target = ForumRankListTarget(type: .thread, view: "replies", orderBy: "thisweek")
+        #expect(throws: (any Error).self) {
+            try ForumRankListHTMLParser.parse(Fixture.threadWithoutListMarkup(), target: target)
+        }
+    }
+
+    @Test func rejectsRankListPagesWhoseRankedRowsCannotBeParsed() {
+        let target = ForumRankListTarget(type: .member, view: "friendnum")
+        #expect(throws: (any Error).self) {
+            try ForumRankListHTMLParser.parse(Fixture.memberWithUnrecognizedRows(), target: target)
+        }
+    }
+
     @Test func rejectsPagesWithoutRankListStructure() {
         #expect(throws: (any Error).self) {
             try ForumRankListHTMLParser.parse(Fixture.nonRankListPage, target: ForumRankListTarget())

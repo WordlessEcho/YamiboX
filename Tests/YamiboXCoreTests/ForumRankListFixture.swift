@@ -222,6 +222,28 @@ enum ForumRankListFixture {
         return memberPage(view: "onlinetime", items: items)
     }
 
+    static func threadWithoutListMarkup() -> String {
+        threadPage(view: "replies", headerLabel: "回复", rows: [])
+            .replacingOccurrences(of: "<div class=\"tl\">", with: "<div class=\"unknown\">")
+            .replacingOccurrences(of: "<table cellspacing=\"0\" cellpadding=\"0\">", with: "<section>")
+            .replacingOccurrences(of: "</table>", with: "</section>")
+    }
+
+    static func threadWithEmptyTable() -> String {
+        threadPage(view: "replies", headerLabel: "回复", rows: [])
+    }
+
+    static func memberWithUnrecognizedRows() -> String {
+        memberPage(view: "friendnum", items: [
+            """
+            <dl class="bbda cl">
+            <dd class="ranknum"><span class="ranks ranks_1">1</span></dd>
+            <dd><p>好友数: 475</p></dd>
+            </dl>
+            """
+        ])
+    }
+
     private static func memberPage(view: String, items: [String]) -> String {
         page(
             heading: "用户排行",
