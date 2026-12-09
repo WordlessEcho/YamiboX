@@ -8,12 +8,11 @@ enum ForumPageNavigationParser {
 
     static func parse(in document: Document, template: Template = .forum) -> ForumPageNavigation? {
         guard let pager = document.selectFirst(".pg") else { return nil }
-        let currentPage = pager.firstText("strong").flatMap(Int.init) ?? 1
+        let markedPage = pager.firstText("strong").flatMap(Int.init)
         let pagerText = pager.normalizedText()
-        let totalPages: Int?
         switch template {
         case .forum:
-            totalPages = HTMLTextExtractor.firstMatch(pattern: #"/\s*(\d+)\s*页"#, in: pagerText)?
+            let totalPages = HTMLTextExtractor.firstMatch(pattern: #"/\s*(\d+)\s*页"#, in: pagerText)?
                 .dropFirst()
                 .first
                 .flatMap(Int.init)
@@ -21,7 +20,9 @@ enum ForumPageNavigationParser {
                 .dropFirst()
                 .first
                 .flatMap(Int.init)
+            return ForumPageNavigation(currentPage: markedPage ?? 1, totalPages: totalPages)
         case .userSpace:
+            let currentPage = markedPage ?? previousNextPagerCurrentPage(in: pager) ?? 1
             let parsedTotal = HTMLTextExtractor.firstMatch(pattern: #"共\s*(\d+)\s*页"#, in: pagerText)?
                 .dropFirst()
                 .first
@@ -29,9 +30,25 @@ enum ForumPageNavigationParser {
                 ?? HTMLTextExtractor.matches(pattern: #"page=(\d+)"#, in: pager.html())
                 .compactMap { $0.dropFirst().first.flatMap(Int.init) }
                 .max()
-            totalPages = parsedTotal.map { max($0, currentPage) }
+            return ForumPageNavigation(currentPage: currentPage, totalPages: parsedTotal.map { max($0, currentPage) })
         }
+    }
 
-        return ForumPageNavigation(currentPage: currentPage, totalPages: totalPages)
+    private static func previousNextPagerCurrentPage(in pager: Element) -> Int? {
+        if let previousPage = linkedPage(in: pager, selector: ".pgb a[href], a.prev[href]") {
+            return previousPage + 1
+        }
+        if let nextPage = linkedPage(in: pager, selector: "a.nxt[href]") {
+            return max(1, nextPage - 1)
+        }
+        return nil
+    }
+
+    private static func linkedPage(in pager: Element, selector: String) -> Int? {
+        guard let href = pager.selectFirst(selector)?.attr("href") else { return nil }
+        return HTMLTextExtractor.firstMatch(pattern: #"\bpage=(\d+)"#, in: href)?
+            .dropFirst()
+            .first
+            .flatMap(Int.init)
     }
 }
